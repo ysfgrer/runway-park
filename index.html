@@ -13,20 +13,21 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Runway Park">
 <link rel="icon" href="favicon.svg">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="manifest" href="app.webmanifest">
 <style>html,body{background:#f2f1ec;height:100%;margin:0}#pre{letter-spacing:-.045em;color:#24272a;font:600 clamp(54px,8.6vw,112px)/.92 Helvetica Neue,Helvetica,Arial,sans-serif;position:fixed;top:50%;left:max(22px,3.2vw);transform:translateY(-62%)}#pre i{background:linear-gradient(90deg,#b94a48 30%,#d9d6cb 30%) 0 0/200% 100%;width:min(300px,60vw);height:3px;margin-top:34px;animation:1.4s linear infinite p;display:block}@keyframes p{0%{background-position:100% 0}to{background-position:-100% 0}}#film{z-index:50;opacity:0;visibility:hidden;background:#000;font-family:Helvetica Neue,Helvetica,Arial,sans-serif;transition:opacity .9s,visibility 0s .9s;position:fixed;top:0;bottom:0;left:0;right:0}#film.on{opacity:1;visibility:visible;transition:none}#film video{object-fit:contain;width:100%;height:100%;display:block}#film div{right:max(22px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));gap:10px;transition:opacity .4s;display:flex;position:absolute}#film.idle div{opacity:0;pointer-events:none}#film.idle{cursor:none}#film div:has(:focus-visible){opacity:1;pointer-events:auto}#film button{color:#24272a;cursor:pointer;background:#f2f1ec;border:0;min-height:48px;padding:0 22px;font:600 16px/1 Helvetica Neue,Helvetica,Arial,sans-serif}#film button:hover{background:#fff}#film .fso{color:#fff;background:#b94a48}#film .fso:hover{background:#a03c3a}#film [hidden]{display:none}#film button:focus-visible{outline-offset:3px;outline:3px solid #6fb0f0}</style>
-  <script type="module" crossorigin src="./assets/index-2tmLdoi-.js"></script>
+  <script type="module" crossorigin src="./assets/index-DKPT9bim.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-Cn_W3xjV.css">
-<link rel="preload" as="fetch" crossorigin href="./data/ground.bin.gz?v=fa1f099f">
-<link rel="preload" as="fetch" crossorigin href="./data/map.bin.gz?v=fa1f099f">
-<link rel="preload" as="fetch" crossorigin href="./data/props.bin.gz?v=fa1f099f">
-<link rel="preload" as="fetch" crossorigin href="./data/buildings.bin.gz?v=fa1f099f">
-<link rel="preload" as="fetch" crossorigin href="./data/world.json.gz?v=fa1f099f">
-<link rel="preload" as="image" href="./data/tex_a.webp?v=fa1f099f">
-<link rel="preload" as="image" href="./data/tex_n.webp?v=fa1f099f">
+<link rel="preload" as="fetch" crossorigin href="./data/ground.bin.gz?v=c7aae2ac">
+<link rel="preload" as="fetch" crossorigin href="./data/map.bin.gz?v=c7aae2ac">
+<link rel="preload" as="fetch" crossorigin href="./data/props.bin.gz?v=c7aae2ac">
+<link rel="preload" as="fetch" crossorigin href="./data/buildings.bin.gz?v=c7aae2ac">
+<link rel="preload" as="fetch" crossorigin href="./data/world.json.gz?v=c7aae2ac">
+<link rel="preload" as="image" href="./data/tex_a.webp?v=c7aae2ac">
+<link rel="preload" as="image" href="./data/tex_n.webp?v=c7aae2ac">
 </head>
 <body>
 <div id="film"><video playsinline preload="none" poster="film/poster.jpg"></video><div><button class="fso" hidden></button><button class="fsk"></button></div></div>
@@ -54,7 +55,7 @@
   setInterval(() => { if (film.on && !document.hidden && !v.paused && !again && Date.now() - moved > 12000) resume(); }, 2000);
   F.onpointermove = wake; F.onpointerdown = () => { if (F.classList.contains('idle')) woke = Date.now(); wake(); };
   addEventListener('keydown', (e) => { if (!film.on) return; e.stopImmediatePropagation(); wake(); }, true);
-  if (q.has('film') || (!q.has('dev') && !get('film', sessionStorage))) film.play();
+  if (q.has('film') || (!q.has('dev') && navigator.onLine && !get('film', sessionStorage))) film.play();
 })();
 </script>
 <canvas id="c"></canvas><div id="ui"></div>
