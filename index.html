@@ -17,18 +17,36 @@
 <link rel="icon" href="favicon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="app.webmanifest">
-<style>html,body{background:#f2f1ec;height:100%;margin:0}#pre{letter-spacing:-.045em;color:#24272a;font:600 clamp(54px,8.6vw,112px)/.92 Helvetica Neue,Helvetica,Arial,sans-serif;position:fixed;top:50%;left:max(22px,3.2vw);transform:translateY(-62%)}#pre i{background:linear-gradient(90deg,#b94a48 30%,#d9d6cb 30%) 0 0/200% 100%;width:min(300px,60vw);height:3px;margin-top:34px;animation:1.4s linear infinite p;display:block}@keyframes p{0%{background-position:100% 0}to{background-position:-100% 0}}</style>
-  <script type="module" crossorigin src="./assets/index-BqYW1JYO.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CW09CBIw.css">
-<link rel="preload" as="fetch" crossorigin href="./data/ground.bin.gz?v=2f85e3a2">
-<link rel="preload" as="fetch" crossorigin href="./data/map.bin.gz?v=2f85e3a2">
-<link rel="preload" as="fetch" crossorigin href="./data/props.bin.gz?v=2f85e3a2">
-<link rel="preload" as="fetch" crossorigin href="./data/buildings.bin.gz?v=2f85e3a2">
-<link rel="preload" as="fetch" crossorigin href="./data/world.json.gz?v=2f85e3a2">
-<link rel="preload" as="image" href="./data/tex_a.webp?v=2f85e3a2">
-<link rel="preload" as="image" href="./data/tex_n.webp?v=2f85e3a2">
+<style>html,body{background:#f2f1ec;height:100%;margin:0}#pre{letter-spacing:-.045em;color:#24272a;font:600 clamp(54px,8.6vw,112px)/.92 Helvetica Neue,Helvetica,Arial,sans-serif;position:fixed;top:50%;left:max(22px,3.2vw);transform:translateY(-62%)}#pre i{background:linear-gradient(90deg,#b94a48 30%,#d9d6cb 30%) 0 0/200% 100%;width:min(300px,60vw);height:3px;margin-top:34px;animation:1.4s linear infinite p;display:block}@keyframes p{0%{background-position:100% 0}to{background-position:-100% 0}}#film{z-index:50;opacity:0;visibility:hidden;background:#000;font-family:Helvetica Neue,Helvetica,Arial,sans-serif;transition:opacity .9s,visibility 0s .9s;position:fixed;top:0;bottom:0;left:0;right:0}#film.on{opacity:1;visibility:visible;transition:none}#film video{object-fit:contain;width:100%;height:100%;display:block}#film div{right:max(22px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));gap:10px;transition:opacity .4s;display:flex;position:absolute}#film.idle div{opacity:0}#film.idle{cursor:none}#film div:focus-within{opacity:1}#film button{color:#24272a;cursor:pointer;background:#f2f1ec;border:0;min-height:48px;padding:0 22px;font:600 16px/1 Helvetica Neue,Helvetica,Arial,sans-serif}#film button:hover{background:#fff}#film .fso{color:#fff;background:#b94a48}#film .fso:hover{background:#a03c3a}#film [hidden]{display:none}#film button:focus-visible{outline-offset:3px;outline:3px solid #6fb0f0}</style>
+  <script type="module" crossorigin src="./assets/index-2tmLdoi-.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Cn_W3xjV.css">
+<link rel="preload" as="fetch" crossorigin href="./data/ground.bin.gz?v=fa1f099f">
+<link rel="preload" as="fetch" crossorigin href="./data/map.bin.gz?v=fa1f099f">
+<link rel="preload" as="fetch" crossorigin href="./data/props.bin.gz?v=fa1f099f">
+<link rel="preload" as="fetch" crossorigin href="./data/buildings.bin.gz?v=fa1f099f">
+<link rel="preload" as="fetch" crossorigin href="./data/world.json.gz?v=fa1f099f">
+<link rel="preload" as="image" href="./data/tex_a.webp?v=fa1f099f">
+<link rel="preload" as="image" href="./data/tex_n.webp?v=fa1f099f">
 </head>
 <body>
+<div id="film"><video playsinline preload="none" poster="film/poster.jpg"></video><div><button class="fso" hidden></button><button class="fsk"></button></div></div>
+<script>
+// the film opens the site while the park loads behind it
+(() => {
+  const F = document.getElementById('film'), v = F.querySelector('video'), s = F.querySelector('.fso'), x = F.querySelector('.fsk'), q = new URLSearchParams(location.search); let t = 0, stuck = false;
+  const get = (k, st) => { try { return st.getItem(k); } catch { return null; } }, tr = () => { let l = q.get('lang'); try { l = l || JSON.parse(get('runwaypark', localStorage) || '{}').lang; } catch { } return l ? l === 'tr' : /^tr/i.test(navigator.language || ''); };
+  const wake = () => { F.classList.remove('idle'); clearTimeout(t); if (s.hidden) t = setTimeout(() => F.classList.add('idle'), 2600); };
+  const label = () => { stuck = v.paused; s.hidden = !v.muted && !stuck; s.textContent = stuck ? (tr() ? 'Filmi başlat' : 'Play the film') : (tr() ? 'Sesi aç' : 'Sound on'); x.textContent = tr() ? 'Filmi geç' : 'Skip the film'; wake(); };
+  const film = window.film = { on: false, async play() {
+    film.on = true; F.classList.add('on'); if (!v.src) v.src = 'film/' + (Math.min(screen.width, screen.height) < 600 || navigator.connection?.saveData ? 'film-m.mp4' : 'film.mp4'); v.currentTime = 0; v.muted = false; x.textContent = tr() ? 'Filmi geç' : 'Skip the film';
+    try { await v.play(); } catch { v.muted = true; try { await v.play(); } catch { } } if (film.on) label(); else v.pause();
+  }, close() { if (!film.on) return; film.on = false; v.pause(); F.classList.remove('on', 'idle'); clearTimeout(t); try { sessionStorage.setItem('film', 1); } catch { } if (v.currentTime < 1 && !v.ended) { v.removeAttribute('src'); v.load(); } } };
+  s.onclick = async (e) => { e.stopPropagation(); v.muted = false; if (v.currentTime < 25) v.currentTime = 0; try { await v.play(); } catch { } label(); };
+  x.onclick = () => film.close(); v.onended = () => film.close(); v.onerror = () => film.close(); F.onpointermove = F.onpointerdown = wake;
+  addEventListener('keydown', (e) => { if (!film.on) return; e.stopImmediatePropagation(); if (e.key === 'Escape') film.close(); else wake(); }, true);
+  if (q.has('film') || (!q.has('dev') && !get('film', sessionStorage))) film.play();
+})();
+</script>
 <canvas id="c"></canvas><div id="ui"></div>
 <div id="pre">Runway<br>Park<i></i></div>
 <noscript><p style="position:fixed;bottom:20px;left:24px;font:16px Helvetica,Arial">Runway Park needs JavaScript.</p></noscript>
