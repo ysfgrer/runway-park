@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Runway Park</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="description" content="Walk, ride and fly through Runway Park in Bursa: a landscape design project by Y. Emre Gürer, built in 3D from its own plan.">
+<meta name="theme-color" content="#f2f1ec">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Runway Park, Bursa">
+<meta property="og:description" content="A landscape design project you can walk into. By Y. Emre Gürer.">
+<meta property="og:image" content="__SITE__og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Runway Park">
+<link rel="icon" href="favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="manifest" href="app.webmanifest">
+<style>html,body{margin:0;height:100%;background:#f2f1ec}#pre{position:fixed;left:max(22px,3.2vw);top:50%;transform:translateY(-62%);font:600 clamp(54px,8.6vw,112px)/.92 Helvetica Neue,Helvetica,Arial,sans-serif;letter-spacing:-.045em;color:#24272a}#pre i{display:block;height:3px;width:min(300px,60vw);margin-top:34px;background:linear-gradient(90deg,#b94a48 30%,#d9d6cb 30%);background-size:200% 100%;animation:p 1.4s linear infinite}@keyframes p{from{background-position:100% 0}to{background-position:-100% 0}}
+#film{position:fixed;inset:0;z-index:50;background:#000;opacity:0;visibility:hidden;transition:opacity .9s,visibility 0s .9s;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}#film.on{opacity:1;visibility:visible;transition:none}#film video{width:100%;height:100%;object-fit:contain;display:block}
+#film div{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));display:flex;gap:10px;transition:opacity .4s}#film.idle div{opacity:0;pointer-events:none}#film.idle{cursor:none}#film div:has(:focus-visible){opacity:1;pointer-events:auto}
+#film button{font:600 16px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;min-height:48px;padding:0 22px;border:0;background:#f2f1ec;color:#24272a;cursor:pointer}#film button:hover{background:#fff}#film .fso{background:#b94a48;color:#fff}#film .fso:hover{background:#a03c3a}#film [hidden]{display:none}#film button:focus-visible{outline:3px solid #6fb0f0;outline-offset:3px}</style>
+</head>
+<body>
+<div id="film"><video playsinline preload="none" poster="film/poster.jpg"></video><div><button class="fso" hidden></button><button class="fsk"></button></div></div>
+<script>
+// the film opens the site while the park loads behind it
+(() => {
+  const F = document.getElementById('film'), v = F.querySelector('video'), s = F.querySelector('.fso'), x = F.querySelector('.fsk'), q = new URLSearchParams(location.search); let t = 0, stuck = false;
+  const get = (k, st) => { try { return st.getItem(k); } catch { return null; } }, tr = () => { let l = q.get('lang'); try { l = l || JSON.parse(get('runwaypark', localStorage) || '{}').lang; } catch { } return l ? l === 'tr' : /^tr/i.test(navigator.language || ''); };
+  const wake = () => { F.classList.remove('idle'); clearTimeout(t); if (s.hidden) t = setTimeout(() => F.classList.add('idle'), 2600); };
+  let keep = 0, moved = 0, tries = 0, again = 0, woke = 0;
+  const label = () => { stuck = v.paused; s.hidden = !v.muted && !stuck; s.textContent = stuck ? (keep > 1 ? (tr() ? 'Devam et' : 'Continue') : (tr() ? 'Filmi başlat' : 'Play the film')) : (tr() ? 'Sesi aç' : 'Sound on'); x.textContent = tr() ? 'Filmi geç' : 'Skip the film'; wake(); };
+  const small = () => Math.min(screen.width, screen.height) < 600 || navigator.connection?.saveData;
+  const go = async () => { try { await v.play(); } catch { if (!film.on || v.error || again) return; if (!v.muted) { v.muted = true; try { await v.play(); } catch { } } } if (film.on) label(); else v.pause(); };
+  // only the end of the film or the skip button closes it: after a break it picks up where it was
+  const resume = () => { if (!film.on || again) return; again = setTimeout(() => { again = 0; if (!film.on) return; moved = Date.now(); v.src = 'film/' + (small() || tries > 2 ? 'film-m.mp4' : 'film.mp4'); v.currentTime = keep; go(); }, Math.min(500 * 2 ** tries++, 8000)); };
+  const film = window.film = { on: false, play() {
+    film.on = true; F.classList.add('on'); keep = tries = 0; moved = Date.now(); if (!v.src || v.error) v.src = 'film/' + (small() ? 'film-m.mp4' : 'film.mp4'); v.currentTime = 0; v.muted = false; x.textContent = tr() ? 'Filmi geç' : 'Skip the film'; go();
+  }, close() { if (!film.on) return; film.on = false; clearTimeout(again); again = 0; v.pause(); F.classList.remove('on', 'idle'); clearTimeout(t); try { sessionStorage.setItem('film', 1); } catch { } if (v.currentTime < 1 && !v.ended) { v.removeAttribute('src'); v.load(); } } };
+  s.onclick = async (e) => { e.stopPropagation(); if (v.muted && !stuck && v.currentTime < 25) v.currentTime = keep = 0; v.muted = false; if (v.error) { tries = 0; resume(); return; } try { await v.play(); } catch { } label(); };
+  x.onclick = () => { if (Date.now() - woke > 500) film.close(); }; // a tap that only brings the hidden buttons back does not skip
+  v.ontimeupdate = () => { if (film.on && !v.seeking && v.currentTime > keep) { keep = v.currentTime; moved = Date.now(); if (tries && v.currentTime > 1) tries = Math.max(0, tries - .02); } else if (v.currentTime < keep && !v.error && !again && v.readyState > 2 && !v.seeking) keep = v.currentTime; };
+  v.onprogress = () => { moved = Date.now(); }; v.onerror = resume; v.onended = () => { if (v.currentTime > 198) film.close(); else resume(); };
+  v.onpause = () => { if (film.on && !v.ended && !v.error && !again && !document.hidden) label(); };
+  document.addEventListener('visibilitychange', () => { moved = Date.now(); if (film.on && !document.hidden && v.paused && !v.ended && !again) go(); });
+  setInterval(() => { if (film.on && !document.hidden && !v.paused && !again && Date.now() - moved > 12000) resume(); }, 2000);
+  F.onpointermove = wake; F.onpointerdown = () => { if (F.classList.contains('idle')) woke = Date.now(); wake(); };
+  addEventListener('keydown', (e) => { if (!film.on) return; e.stopImmediatePropagation(); wake(); }, true);
+  if (q.has('film') || (!q.has('dev') && navigator.onLine && !get('film', sessionStorage))) film.play();
+})();
+</script>
+<canvas id="c"></canvas><div id="ui"></div>
+<div id="pre">Runway<br>Park<i></i></div>
+<noscript><p style="position:fixed;bottom:20px;left:24px;font:16px Helvetica,Arial">Runway Park needs JavaScript.</p></noscript>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+node_modules
+build-data
+dist
+.DS_Store
+.deploy
+__pycache__
+tools/test/out

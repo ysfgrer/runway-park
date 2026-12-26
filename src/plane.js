@@ -1,0 +1,31 @@
+// Two aircraft with one flight model: the 1.6 m model on the RC runway and the trainer in the Flight simulator lab.
+import { THREE, S, U, clamp, damp, angd, lerp, smooth, rand } from './core.js';
+import { D, hAt, groundY, solidAt, treeNear, mAt } from './data.js';
+import { I } from './input.js';
+import { merge, box, cyl, M4, B } from './build.js';
+import { emit, confetti } from './fx.js';
+import { ui, T, Save, store } from './ui.js';
+import { P, Cm } from './player.js';
+export function planeMesh() {
+  const w = '#f2ede0', r = '#b94a48', k = '#2a2c2e', L = []; const a = (g, c, mt, ...m) => L.push({ g, color: c, mt, m: M4(...m) }); a(cyl(.075, .10, .62, 10), w, 0, 0, 0, .10, 0, Math.PI / 2); a(cyl(.10, .035, .72, 10), w, 0, 0, .005, -.56, 0, -Math.PI / 2 + Math.PI); a(box(1.62, .022, .27), r, 0, 0, .115, .08); a(box(.5, .024, .272), w, 0, 0, .116, .08); a(box(.56, .016, .15), r, 0, 0, .03, -.84); a(box(.016, .22, .17), r, 0, 0, .13, -.85); a(box(.12, .09, .22), '#9fc0cf', 0, 0, .075, .12); for (const s of [-1, 1]) { a(cyl(.045, .045, .03, 12), k, 7, s * .17, -.17, .17, 0, 0, Math.PI / 2); a(box(.012, .14, .03), k, 2, s * .11, -.10, .17, 0, 0, s * .8); a(box(.012, .15, .02), k, 2, s * .35, .05, .10, 0, 0, s * 1.05); } a(cyl(.025, .025, .02, 10), k, 7, 0, -.055, -.88, 0, 0, Math.PI / 2); a(cyl(.028, .001, .07, 10), r, 0, 0, 0, .46, 0, Math.PI / 2);
+  const g = new THREE.Group(), m = new THREE.Mesh(merge(L), B.mat); m.castShadow = true; g.add(m); const p = new THREE.Mesh(merge([{ g: box(.40, .03, .008), color: k, mt: 0 }]), B.mat); p.position.z = .44; g.add(p); g.userData.prop = p; const disc = new THREE.Mesh(new THREE.CircleGeometry(.2, 20), new THREE.MeshBasicMaterial({ color: 0x999999, transparent: true, opacity: .16, side: THREE.DoubleSide, depthWrite: false })); disc.position.z = .445; g.add(disc); g.userData.disc = disc; return g;
+}
+export class Rings { constructor(scene, pts, R) { this.R = R; this.i = 0; this.g = new THREE.Group(); this.r = pts.map((p, i) => { const m = new THREE.Mesh(new THREE.TorusGeometry(R, R * .035, 8, 40), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .85 })); m.position.set(p[0], p[1], p[2]); const n = pts[i + 1] || pts[i], q = pts[i - 1] || pts[i]; m.rotation.y = p[3] ?? Math.atan2(n[0] - q[0], n[2] - q[2]); this.g.add(m); return m; }); scene.add(this.g); this.sc = scene; } update(t, p) { this.r.forEach((m, i) => { m.visible = i >= this.i && i < this.i + 3; m.material.color.set(i === this.i ? 0xd9443c : 0xffffff); m.material.opacity = i === this.i ? .95 : .4; if (i === this.i) m.scale.setScalar(1 + Math.sin(t * 4) * .03); }); const m = this.r[this.i]; if (m && m.position.distanceTo(p) < this.R * 1.2) { this.i++; S.audio.ring(); return true; } return false; } get done() { return this.i >= this.r.length; } dispose() { this.sc.remove(this.g); } }
+const v = new THREE.Vector3(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ');
+export class Flight {
+  constructor(o) { Object.assign(this, { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, v: 0, th: 0, ground: true, vmin: 7, vmax: 17, ...o }); this.vy = 0; this.t = 0; }
+  // returns 'crash' or 'land' when something happened this frame
+  step(dt) {
+    let ev = null; this.t += dt; const mx = I.mx, my = I.my * (S.invY ? -1 : 1); const big = this.big; const want = I.jump ? 1 : I.run ? .16 : (this.ground && !this.rolling ? 0 : this.ground ? 0 : .62); if (I.jump) this.rolling = true; if (I.run && this.ground) this.rolling = false; this.th = damp(this.th, want, 2.4, dt);
+    const g = groundY(this.x, this.z) + this.gear, thr = (big ? 9 : 8.5) * this.th, drag = thr0(this) * this.v * this.v;
+    this.v = Math.max(0, this.v + (thr - drag - 9.8 * Math.sin(this.pitch) * (this.ground ? 0 : .55) - (this.ground ? .35 + (I.run ? 4.5 : 0) + (mAt(this.x, this.z) < 8 ? 2.5 : 0) : 0) * Math.sign(this.v)) * dt);
+    if (this.ground) { this.yaw -= mx * dt * clamp(this.v * .25) * 1.1; this.roll = damp(this.roll, 0, 8, dt); this.pitch = damp(this.pitch, 0, 5, dt); this.y = damp(this.y, g, 20, dt); if (this.v > this.vmin * 1.12 && my > .1 || this.v > this.vmin * 1.75 && my > -.2 && this.rolling && I.jump) { this.ground = false; this.vy = 1.7; this.pitch = .10; this.air = 0; this.y = g + .06; } }
+    else { const ctl = clamp(this.v / this.vmin, .3, 1.15); this.roll = damp(this.roll, mx * (big ? .85 : 1.0), big ? 1.7 : 3, dt); let pt = my * (big ? .34 : .5); const st = clamp((this.vmin - this.v) / 3); pt = lerp(pt, -.55, st); if (I.run) pt -= .06; this.pitch = damp(this.pitch, pt, (big ? 1.5 : 2.6) * ctl, dt); this.yaw -= 9.8 * Math.tan(clamp(this.roll, -1.2, 1.2)) / Math.max(this.v, 5) * dt * (big ? 1.6 : .8); this.air += dt; const sink = st * 5 + Math.abs(Math.sin(this.roll)) * .6; this.vy = damp(this.vy, Math.sin(this.pitch) * this.v - sink, 5, dt); if (this.air < .7) this.vy = Math.max(this.vy, 1.1); this.y += this.vy * dt; const gust = U.uWind.value; this.y += Math.sin(this.t * 1.7) * gust * .12 * dt; }
+    const cp = Math.cos(this.pitch); this.x += Math.sin(this.yaw) * cp * this.v * dt; this.z += Math.cos(this.yaw) * cp * this.v * dt;
+    if (!this.ground && this.air > .5 && this.y <= g) { this.y = g; const hard = this.vy < (big ? -5.5 : -3.6) || Math.abs(this.roll) > .6 || [18, 19].includes(mAt(this.x, this.z)); if (hard) ev = 'crash'; else { this.ground = true; this.rolling = false; this.vyl = this.vy; this.vy = 0; if (this.air > 4) ev = 'land'; S.audio.step(13, 2); for (let k = 0; k < 6; k++) emit(2, this.x, this.y, this.z, (rand() - .5), .4, (rand() - .5), .6, .3, .7, .68, .6, .3); } }
+    if (this.v > 2) { if (solidAt(this.x, this.y, this.z)) ev = 'crash'; else if (!big) { const t = treeNear(this.x, this.z, .9); if (t && this.y - groundY(this.x, this.z) < 7) ev = 'crash'; } }
+    const lim = big ? 1300 : 260, cx = big ? -100 : 55, cz = big ? 0 : -320; const d = Math.hypot(this.x - cx, this.z - cz); if (d > lim) { this.yaw += angd(this.yaw, Math.atan2(cx - this.x, cz - this.z)) * dt * 1.5; this.far = true; } else this.far = false; if (this.y > (big ? 700 : 110)) this.y = damp(this.y, big ? 700 : 110, 2, dt); return ev;
+  }
+  quat() { return q.setFromEuler(e.set(-this.pitch, this.yaw, this.roll)); }
+}
+const thr0 = (f) => (f.big ? 9 : 8.5) / (f.vmax * f.vmax) * .92;

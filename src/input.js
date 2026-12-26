@@ -1,0 +1,24 @@
+// Keyboard, mouse, touch and gamepad folded into one state object.
+import { S, clamp } from './core.js';
+export const I = { mx: 0, my: 0, run: false, jump: false, jumpHit: false, use: false, alt: false, bell: false, up: 0, dx: 0, dy: 0, zoom: 0, key: new Set(), hit: new Set(), touch: false, any: 0, click: false, down: false, cx: 0, cy: 0, joy: { x: 0, y: 0, on: false } };
+export function initInput(el) {
+  const K = I.key; addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') return; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault(); if (e.metaKey || e.ctrlKey) return; if (!K.has(e.code)) I.hit.add(e.code); K.add(e.code); I.any = performance.now(); });
+  addEventListener('keyup', (e) => K.delete(e.code)); addEventListener('blur', () => K.clear());
+  let drag = null, moved = 0; el.addEventListener('mousedown', (e) => { if (I.touch) return; I.down = true; I.click = true; I.cx = e.clientX; I.cy = e.clientY; moved = 0; if (!S.freeMouse) { drag = 1; el.requestPointerLock?.()?.catch?.(() => { }); } });
+  addEventListener('mouseup', () => { drag = null; I.down = false; }); addEventListener('mousemove', (e) => { I.cx = e.clientX; I.cy = e.clientY; if (document.pointerLockElement === el || drag) { I.dx += clamp(e.movementX, -120, 120); I.dy += clamp(e.movementY, -120, 120); } });
+  el.addEventListener('wheel', (e) => { e.preventDefault(); I.zoom += clamp(e.deltaY, -60, 60) * .012; }, { passive: false }); el.addEventListener('contextmenu', (e) => e.preventDefault());
+  // touch: left thumb moves (floating stick), right thumb looks, pinch zooms
+  // touch through pointer events: left thumb is a floating stick, right thumb looks, two fingers zoom
+  const T = new Map(); el.addEventListener('touchstart', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false }); const looks = () => [...T.values()].filter(t => !t.left), gap = (l) => Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y);
+  el.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; I.touch = true; document.body.classList.add('touch'); I.any = performance.now(); const x = e.clientX, y = e.clientY, left = x < innerWidth * .42 && y > innerHeight * .25 && !I.joy.on && !S.freeMouse; T.set(e.pointerId, { x, y, sx: x, sy: y, left }); try { el.setPointerCapture(e.pointerId); } catch { } if (left) { I.joy = { x: 0, y: 0, on: true, id: e.pointerId, sx: x, sy: y }; S.joyUI?.(true, x, y, 0, 0); } else { I.click = true; I.down = true; I.cx = x; I.cy = y; } });
+  el.addEventListener('pointermove', (e) => { const q = T.get(e.pointerId); if (!q) return; const L = looks(), pd = L.length === 2 ? gap(L) : 0; if (q.left) { let x = (e.clientX - q.sx) / 52, y = (e.clientY - q.sy) / 52; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } I.joy.x = x; I.joy.y = y; S.joyUI?.(true, q.sx, q.sy, x, y); } else { if (L.length < 2) { I.dx += (e.clientX - q.x) * 1.9; I.dy += (e.clientY - q.y) * 1.9; } I.cx = e.clientX; I.cy = e.clientY; } q.x = e.clientX; q.y = e.clientY; if (L.length === 2) I.zoom -= (gap(L) - pd) * .02; });
+  const end = (e) => { const q = T.get(e.pointerId); if (!q) return; if (q.left) { I.joy.on = false; I.joy.x = I.joy.y = 0; S.joyUI?.(false); } else I.down = looks().length > 1; T.delete(e.pointerId); }; for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(n, end); addEventListener('blur', () => { T.clear(); I.joy.on = false; I.joy.x = I.joy.y = 0; I.down = false; S.joyUI?.(false); });
+}
+const gp0 = [];
+export function pollInput() {
+  const K = I.key, k = (...c) => c.some(q => K.has(q)) ? 1 : 0; let x = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft'), y = k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown'); I.run = !!k('ShiftLeft', 'ShiftRight'); I.jump = !!k('Space') || !!I.tJump; I.up = k('KeyR') - k('KeyF'); I.jumpHit = I.hit.has('Space') || !!I.tJumpHit; I.use = I.hit.has('KeyE') || I.hit.has('Enter') || !!I.tUse; I.bell = I.hit.has('KeyB') || !!I.tBell; I.tUse = I.tJumpHit = I.tBell = false;
+  if (I.joy.on) { x = I.joy.x; y = -I.joy.y; const l = Math.hypot(x, y); if (l > .93) I.run = true; }
+  const gp = navigator.getGamepads?.()[0]; if (gp) { const dz = (v) => Math.abs(v) < .14 ? 0 : v; const gx = dz(gp.axes[0] || 0), gy = dz(gp.axes[1] || 0); if (gx || gy) { x = gx; y = -gy; } I.dx += dz(gp.axes[2] || 0) * 16; I.dy += dz(gp.axes[3] || 0) * 11; const b = gp.buttons.map(q => q.pressed), h = (i) => b[i] && !gp0[i]; if (b[0]) I.jump = true; if (h(0)) I.jumpHit = true; if (h(2) || h(3)) I.use = true; if (h(1)) I.hit.add('Escape'); if (h(5)) I.bell = true; if (b[7] || b[10]) I.run = true; if (h(8)) I.hit.add('KeyM'); if (h(9)) I.hit.add('Tab'); b.forEach((v, i) => gp0[i] = v); }
+  const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } I.mx = x; I.my = y;
+}
+export function endInput() { I.dx = I.dy = I.zoom = 0; I.hit.clear(); I.click = false; }

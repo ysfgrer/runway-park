@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Runway Park QR</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Kodu telefonunla okut, Runway Park'ta dolaş.">
+<meta name="theme-color" content="#f2f1ec">
+<meta property="og:title" content="Runway Park, Bursa">
+<meta property="og:description" content="Kodu telefonunla okut, parkta dolaş.">
+<meta property="og:image" content="__SITE__og.jpg">
+<link rel="icon" href="./favicon.svg">
+<style>
+*{margin:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:#f2f1ec;color:#24272a;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{display:grid;grid-template-columns:minmax(440px,44%) 1fr;height:100vh;height:100dvh}
+.p{--m:clamp(24px,3.2vw,72px);padding:clamp(20px,3.4vh,44px) var(--m);display:flex;flex-direction:column;min-height:0}
+.top{display:flex;justify-content:space-between;gap:20px;font-size:clamp(13px,1.05vw,20px)}
+h1{font-size:clamp(44px,min(7.6vw,12.5vh),190px);line-height:.88;letter-spacing:-.045em;font-weight:600;margin:clamp(12px,3vh,48px) 0 clamp(14px,3.2vh,48px) -.05em}
+.q{display:block;width:min(100%,46vh,36vw);background:#fff}
+.q img{display:block;width:100%;height:auto}
+.t{margin-top:clamp(10px,2.2vh,34px);font-size:clamp(17px,min(1.75vw,2.9vh),40px);line-height:1.2;font-weight:600;letter-spacing:-.015em}
+.t span{display:block;color:#6b6862}
+.b{margin-top:auto;padding-top:14px;display:flex;align-items:center;justify-content:space-between;gap:20px;font-size:clamp(14px,1.15vw,22px)}
+a{color:#b03f3d;font-weight:600;text-decoration:none}a:hover{text-decoration:underline}
+button,.go{font:600 16px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;min-height:46px;padding:0 20px;border:1.5px solid #24272a;background:none;color:#24272a;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+button:hover{background:#24272a;color:#f2f1ec}
+.go{display:none;background:#b94a48;border-color:#b94a48;color:#fff}
+:focus-visible{outline:3px solid #2f6fb0;outline-offset:3px}
+:fullscreen button{display:none}
+.s{position:relative;overflow:hidden;background:#cfd6d8}
+.s img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%;opacity:0;transition:opacity 1.8s ease}
+.s img.on{opacity:1}
+@media(max-width:820px),(orientation:portrait){
+  main{display:flex;flex-direction:column;height:auto;min-height:100dvh}
+  .s{order:-1;flex:1 0 20vh}h1 br{display:none}
+  .p{flex:none;padding-bottom:max(24px,env(safe-area-inset-bottom))}
+  h1{font-size:min(15vw,11vh);white-space:nowrap}
+  .q{width:min(100%,38vh)}
+  .b{padding-top:24px}
+  .t{font-size:clamp(20px,4.4vw,40px)}
+}
+@media(hover:none) and (max-width:600px){.go{display:flex;margin-bottom:22px;min-height:54px;font-size:18px}#f{display:none}}
+@media(prefers-reduced-motion:reduce){.s img{transition:none}}
+@media print{button,.go{display:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <section class="p">
+    <div class="top"><b>Y. Emre Gürer</b><span>Bursa</span><span>Peyzaj Tasarımı IV</span></div>
+    <h1>Runway <br>Park</h1>
+    <a class="go" href="./">Parka gir</a>
+    <a class="q" href="./" aria-label="Runway Park'ı aç"><img src="./src/qr/code.svg" width="410" height="410" alt="Runway Park QR kodu"></a>
+    <p class="t">Telefonunla okut, parkta dolaş.<span lang="en">Scan to walk through the park.</span></p>
+    <div class="b"><a href="./">ysfgrer.github.io/runway-park</a><button id="f" type="button">Tam ekran</button></div>
+  </section>
+  <section class="s" aria-hidden="true"><img class="on" src="./src/qr/q1.webp" alt=""><img src="./src/qr/q2.webp" alt=""><img src="./src/qr/q3.webp" alt=""><img src="./src/qr/q4.webp" alt=""></section>
+</main>
+<script>
+  const f = document.querySelector('#f'), d = document.documentElement, full = () => document.fullscreenElement ? document.exitFullscreen() : d.requestFullscreen?.();
+  if (!d.requestFullscreen) f.style.display = 'none'; f.onclick = full; addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') full(); });
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) { const l = [...document.querySelectorAll('.s img')]; let i = 0; setInterval(() => { const n = (i + 1) % l.length; if (!l[n].complete) return; l[i].classList.remove('on'); l[i = n].classList.add('on'); }, 7000); }
+</script>
+</body>
+</html>
